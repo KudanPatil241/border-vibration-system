@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Border Surveillance Detection System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <div class="logo-section">
+            <div class="logo-box">
+                <div class="logo-icon">🛡️</div>
+                <div class="logo-text">
+                    <h1>Border Surveillance</h1>
+                    <p>Detection System v2.1</p>
+                </div>
+            </div>
+        </div>
+        <div class="menu">
+            <div class="menu-label">Main Menu</div>
+            <div class="menu-item active">
+                <span class="menu-icon">📊</span>
+                <span>Dashboard</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-title">
+                <h1>Dashboard Overview</h1>
+                <p>Real-time border surveillance monitoring</p>
+            </div>
+            <div class="header-right">
+                <button class="btn" id="connectBtn" onclick="connectESP32()">Connect ESP32</button>
+                <div class="theme-toggle" onclick="toggleDarkMode()" title="Toggle Dark Mode"></div>
+                <div class="system-status" id="systemStatus">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Disconnected</span>
+                </div>
+                <div class="time" id="time">00:00:00</div>
+            </div>
+        </div>
+
+        <!-- Content Area -->
+        <div class="content">
+            <!-- Statistics Cards -->
+            <div class="stats">
+                <div class="stat-box red">
+                    <div class="stat-top">
+                        <div class="stat-label">Total Intrusions</div>
+                        <div class="stat-icon">🚨</div>
+                    </div>
+                    <div class="stat-value" id="totalIntrusions">0</div>
+                    <div class="stat-desc">Detected incidents</div>
+                </div>
+
+                <div class="stat-box orange">
+                    <div class="stat-top">
+                        <div class="stat-label">Active Alerts</div>
+                        <div class="stat-icon">⚠️</div>
+                    </div>
+                    <div class="stat-value" id="activeAlerts">0</div>
+                    <div class="stat-desc">Pending response</div>
+                </div>
+
+                <div class="stat-box green">
+                    <div class="stat-top">
+                        <div class="stat-label">Sensors Online</div>
+                        <div class="stat-icon">📡</div>
+                    </div>
+                    <div class="stat-value" id="sensorsOnline">0/3</div>
+                    <div class="stat-desc">System status</div>
+                </div>
+
+                <div class="stat-box">
+                    <div class="stat-top">
+                        <div class="stat-label">System Uptime</div>
+                        <div class="stat-icon">⏱️</div>
+                    </div>
+                    <div class="stat-value" id="uptime">0h 0m</div>
+                    <div class="stat-desc">Current session</div>
+                </div>
+            </div>
+            
+<div class="panel">
+  <div class="panel-header">
+    <div class="panel-title">
+      <h3>Border Map</h3>
+      <p>Sensor locations overview</p>
+    </div>
+  </div>
+  <div class="panel-body">
+    <div id="map" style="height:400px;width:100%;border-radius:10px;"></div>
+  </div>
+</div>
+
+            <!-- Main Grid -->
+            <div class="grid">
+                <!-- Vibration Analysis Chart -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Vibration Analysis</h3>
+                            <p>Real-time sensor monitoring</p>
+                        </div>
+                        <button class="btn" onclick="location.reload()">Refresh</button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="chart-area">
+                            <canvas id="mainChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Sensor Status -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Live Sensor Status</h3>
+                            <p>Current readings</p>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="sensor-list">
+                            <!-- Sensor 1 -->
+                            <div class="sensor" id="sensor1">
+                                <div class="sensor-top">
+                                    <div class="sensor-name">Sensor 1 (Pin 34)</div>
+                                    <div class="badge normal" id="badge1">NORMAL</div>
+                                </div>
+                                <div class="sensor-location">📍 North Border Zone</div>
+                                <div class="sensor-reading">
+                                    <div class="reading-value" id="val1">0</div>
+                                    <div class="reading-unit">units</div>
+                                </div>
+                                <div class="sensor-bar">
+                                    <div class="bar-fill" id="bar1" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sensor 2 -->
+                            <div class="sensor" id="sensor2">
+                                <div class="sensor-top">
+                                    <div class="sensor-name">Sensor 2 (Pin 35)</div>
+                                    <div class="badge normal" id="badge2">NORMAL</div>
+                                </div>
+                                <div class="sensor-location">📍 Central Border Zone</div>
+                                <div class="sensor-reading">
+                                    <div class="reading-value" id="val2">0</div>
+                                    <div class="reading-unit">units</div>
+                                </div>
+                                <div class="sensor-bar">
+                                    <div class="bar-fill" id="bar2" style="width: 0%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Sensor 3 -->
+                            <div class="sensor" id="sensor3">
+                                <div class="sensor-top">
+                                    <div class="sensor-name">Sensor 3 (Pin 32)</div>
+                                    <div class="badge normal" id="badge3">NORMAL</div>
+                                </div>
+                                <div class="sensor-location">📍 South Border Zone</div>
+                                <div class="sensor-reading">
+                                    <div class="reading-value" id="val3">0</div>
+                                    <div class="reading-unit">units</div>
+                                </div>
+                                <div class="sensor-bar">
+                                    <div class="bar-fill" id="bar3" style="width: 0%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Charts -->
+            <div class="charts-bottom">
+                <!-- Detection Frequency -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Detection Frequency</h3>
+                            <p>Hourly distribution</p>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="chart-area">
+                            <canvas id="barChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Zone Distribution -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <h3>Zone Distribution</h3>
+                            <p>Alert percentage</p>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="chart-area">
+                            <canvas id="pieChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts Panel -->
+            <div class="panel alerts-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <h3>Recent Security Events</h3>
+                        <p>Last updated: <span id="lastUpdate">just now</span></p>
+                    </div>
+                    <div>
+                        <button class="btn btn-export" onclick="exportAlertsToCSV()">📥 Export CSV</button>
+                        <button class="btn btn-report" onclick="exportFullReport()">📊 Full Report</button>
+                        <button class="btn" onclick="clearAllAlerts()">Clear All</button>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div id="alertsList">
+                        <div class="no-alerts">
+                            <div class="no-alerts-icon">✓</div>
+                            <div class="no-alerts-text">No active alerts. All zones secure.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
